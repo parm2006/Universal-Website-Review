@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/universal-web-critique/schema.json",
+  "title": "Universal Web Critique Comments",
+  "description": "An array of element-anchored review comments saved in review-comments.json.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Comment"
+  },
+  "$defs": {
+    "Rect": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 }
+      }
+    },
+    "Viewport": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 0 },
+        "height": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Comment": {
+      "type": "object",
+      "required": [
+        "id",
+        "route",
+        "selector",
+        "tagName",
+        "rect",
+        "viewport",
+        "category",
+        "severity",
+        "note",
+        "status",
+        "createdAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "pageUrl": { "type": "string", "maxLength": 1000 },
+        "selector": { "type": "string", "maxLength": 500 },
+        "tagName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "elementText": { "type": "string", "maxLength": 240 },
+        "ariaLabel": { "type": "string", "maxLength": 160 },
+        "placeholder": { "type": "string", "maxLength": 160 },
+        "className": { "type": "string", "maxLength": 240 },
+        "landmark": { "type": "string", "maxLength": 80 },
+        "componentChain": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "source": { "type": "string", "maxLength": 300 },
+        "rect": { "$ref": "#/$defs/Rect" },
+        "viewport": { "$ref": "#/$defs/Viewport" },
+        "category": {
+          "type": "string",
+          "enum": ["UI / Layout", "Bug", "Copy", "Feature", "A11y"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "author": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "screenshot": { "type": "string", "maxLength": 500 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "status": {
+          "type": "string",
+          "enum": ["open", "addressed", "resolved"]
+        },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

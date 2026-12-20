@@ -1,0 +1,40 @@
+{
+  "name": "universal-website-review",
+  "version": "1.0.0",
+  "description": "Zero-dependency, framework-agnostic visual website commenting overlay, localhost file-backed storage middleware, and AI agent review loop.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "https://github.com/parm2006/Universal-Website-Review",
+  "homepage": "https://github.com/parm2006/Universal-Website-Review#readme",
+  "main": "./src/server.mjs",
+  "exports": {
+    "./server": "./src/server.mjs",
+    "./inject": "./src/inject.mjs",
+    "./cli": "./src/cli.mjs",
+    "./overlay.js": "./src/overlay.js",
+    "./overlay.css": "./src/overlay.css",
+    "./schema.json": "./src/schema.json"
+  },
+  "bin": {
+    "web-critique": "./src/cli.mjs",
+    "web-critique-server": "./src/server.mjs",
+    "web-critique-inject": "./src/inject.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "demo": "node src/cli.mjs serve --serve-demo --port 4321 --dir demo",
+    "test": "node --test tests/smoke.test.mjs",
+    "bundle": "node src/cli.mjs bundle",
+    "status": "node src/cli.mjs status --dir demo"
+  },
+  "files": [
+    "src",
+    "skills",
+    "adapters",
+    "plugin.json",
+    "README.md",
+    "LICENSE"
+  ]
+}
