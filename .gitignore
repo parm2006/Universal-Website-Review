@@ -1,8 +1,4 @@
-node_modules/
-dist/
 *.tmp
 .DS_Store
 review-comments.json
 review-comments.md
-demo/review-comments.json
-demo/review-comments.md

@@ -1,30 +1,27 @@
 #!/usr/bin/env node
-// Zero-dependency file-backed storage server & Express/Connect/Vite middleware
+// Universal Website Review — zero-dependency localhost middleware, standalone server & helpers
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.resolve(SRC_DIR, '..');
+const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const MAX_BODY_BYTES = 1_000_000;
 
 export const ALLOWED_CATEGORIES = ['UI / Layout', 'Bug', 'Copy', 'Feature', 'A11y'];
 export const ALLOWED_SEVERITIES = ['low', 'medium', 'high', 'critical'];
 export const ALLOWED_STATUSES = ['open', 'addressed', 'resolved'];
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.md': 'text/markdown; charset=utf-8'
-};
+const HELP = `Universal Website Review — localhost file-backed review server & helpers
+
+Usage:
+  node scripts/server.mjs [--port 4321] [--host 127.0.0.1] [--dir .] [--cors *]
+  node scripts/server.mjs --bundle [--endpoint URL] [--author NAME] [--position bottom-right|bottom-left] [--title TEXT] [--visible] [--out FILE]
+  node scripts/server.mjs --bookmarklet [--server http://127.0.0.1:4321] [--endpoint URL] [--author NAME] [--position ...] [--title TEXT] [--visible]
+  node scripts/server.mjs --status [--dir .] [--fail-on-open]
+  node scripts/server.mjs --help
+`;
 
 function writeAtomic(filePath, content) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -116,23 +113,13 @@ function toFiniteInt(value, min = null) {
 }
 
 function sendJson(res, status, payload, corsOrigin) {
-  const headers = {
+  res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': corsOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
-  };
-  res.writeHead(status, headers);
-  res.end(JSON.stringify(payload));
-}
-
-function sendAsset(res, filePath, contentType, corsOrigin) {
-  res.writeHead(200, {
-    'Content-Type': contentType,
-    'Access-Control-Allow-Origin': corsOrigin,
-    'Cache-Control': 'no-cache'
   });
-  res.end(fs.readFileSync(filePath));
+  res.end(JSON.stringify(payload));
 }
 
 function readJsonBody(req) {
@@ -263,10 +250,13 @@ export function createReviewCommentsMiddleware(options = {}) {
 
     try {
       if (req.method === 'GET' && pathname === `${routePrefix}/overlay.js`) {
-        return sendAsset(res, path.join(SRC_DIR, 'overlay.js'), 'text/javascript; charset=utf-8', corsOrigin);
-      }
-      if (req.method === 'GET' && pathname === `${routePrefix}/overlay.css`) {
-        return sendAsset(res, path.join(SRC_DIR, 'overlay.css'), 'text/css; charset=utf-8', corsOrigin);
+        res.writeHead(200, {
+          'Content-Type': 'text/javascript; charset=utf-8',
+          'Access-Control-Allow-Origin': corsOrigin,
+          'Cache-Control': 'no-cache'
+        });
+        res.end(fs.readFileSync(path.join(SCRIPTS_DIR, 'overlay.js')));
+        return;
       }
 
       if (pathname === routePrefix) {
@@ -338,60 +328,125 @@ export function createReviewCommentsMiddleware(options = {}) {
   };
 }
 
-function serveStatic(res, rootDir, urlPath) {
-  const cleanPath = decodeURIComponent(urlPath.split('?')[0]);
-  const rel = cleanPath === '/' ? 'index.html' : cleanPath.replace(/^\/+/, '');
-  const resolved = path.resolve(rootDir, rel);
-  // Prevent directory traversal outside rootDir
-  if (resolved !== rootDir && !resolved.startsWith(rootDir + path.sep)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Forbidden');
-    return;
-  }
-  if (!fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Not found');
-    return;
-  }
-  const ext = path.extname(resolved).toLowerCase();
-  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-  res.end(fs.readFileSync(resolved));
+export function buildSelfContainedBundle(config = {}) {
+  const js = fs.readFileSync(path.join(SCRIPTS_DIR, 'overlay.js'), 'utf8');
+  const safeCfg = JSON.stringify(config).replace(/<\/script/gi, '<\\/script');
+  return `window.UWC_CONFIG = Object.assign({}, window.UWC_CONFIG || {}, ${safeCfg});\n${js}`;
 }
 
-function parseCliArgs(argv) {
-  const args = { port: 4321, host: '127.0.0.1', dir: process.cwd(), serveDemo: false, corsOrigin: '*' };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--port' && argv[i + 1]) args.port = Number(argv[++i]);
-    else if (a === '--host' && argv[i + 1]) args.host = argv[++i];
-    else if (a === '--dir' && argv[i + 1]) args.dir = argv[++i];
-    else if (a === '--cors' && argv[i + 1]) args.corsOrigin = argv[++i];
-    else if (a === '--serve-demo') args.serveDemo = true;
+export function buildBookmarklet(config = {}) {
+  const serverUrl = String(config.serverUrl || 'http://127.0.0.1:4321').replace(/\/+$/, '');
+  const prefix = String(config.routePrefix || '/api/review-comments').replace(/\/+$/, '');
+  const overlayCfg = {
+    endpoint: config.endpoint || `${serverUrl}${prefix}`,
+    ...(config.visibleByDefault ? { visibleByDefault: true } : {}),
+    ...(config.position ? { position: config.position } : {}),
+    ...(config.author ? { author: config.author } : {}),
+    ...(config.title ? { title: config.title } : {})
+  };
+  const snippet =
+    `(()=>{if(window.UniversalWebCritique){window.UniversalWebCritique.setCommentMode(true);return;}` +
+    `window.UWC_CONFIG=${JSON.stringify(overlayCfg)};` +
+    `const s=document.createElement('script');s.src=${JSON.stringify(`${serverUrl}${prefix}/overlay.js`)};` +
+    `s.defer=true;document.head.appendChild(s);})();`;
+  return `javascript:${encodeURIComponent(snippet)}`;
+}
+
+export async function injectIntoPlaywrightPage(page, config = {}) {
+  if (!page || typeof page.addScriptTag !== 'function') {
+    throw new TypeError('Expected a Playwright Page object with addScriptTag().');
   }
-  return args;
+  await page.addScriptTag({ content: buildSelfContainedBundle(config) });
+  return page;
 }
 
 export function createReviewCommentsServer(options = {}) {
   const middleware = createReviewCommentsMiddleware(options);
-  const demoRoot = path.join(PROJECT_ROOT, 'demo');
-  const srcRoot = SRC_DIR;
   return http.createServer((req, res) => {
     middleware(req, res, () => {
-      if (!options.serveDemo) {
-        sendJson(res, 404, { error: 'Not found. Pass --serve-demo to serve demo/index.html.' }, options.corsOrigin || '*');
-        return;
-      }
-      try {
-        const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
-        if (pathname.startsWith('/src/')) {
-          serveStatic(res, srcRoot, pathname.slice(4));
-        } else {
-          serveStatic(res, demoRoot, pathname);
-        }
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Bad request');
-      }
+      sendJson(res, 404, { error: 'Not found. Use /api/review-comments or /api/review-comments/overlay.js.' }, options.corsOrigin || '*');
+    });
+  });
+}
+
+function parseCliArgs(argv) {
+  const opts = {
+    mode: 'serve',
+    port: 4321,
+    host: '127.0.0.1',
+    dir: process.cwd(),
+    corsOrigin: '*',
+    failOnOpen: false,
+    out: '',
+    cfg: {}
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--help' || a === '-h') opts.mode = 'help';
+    else if (a === '--bundle') opts.mode = 'bundle';
+    else if (a === '--bookmarklet') opts.mode = 'bookmarklet';
+    else if (a === '--status') opts.mode = 'status';
+    else if (a === '--port' && argv[i + 1]) opts.port = Number(argv[++i]);
+    else if (a === '--host' && argv[i + 1]) opts.host = argv[++i];
+    else if (a === '--dir' && argv[i + 1]) opts.dir = argv[++i];
+    else if (a === '--cors' && argv[i + 1]) opts.corsOrigin = argv[++i];
+    else if (a === '--server' && argv[i + 1]) opts.cfg.serverUrl = argv[++i];
+    else if (a === '--endpoint' && argv[i + 1]) opts.cfg.endpoint = argv[++i];
+    else if (a === '--author' && argv[i + 1]) opts.cfg.author = argv[++i];
+    else if (a === '--position' && argv[i + 1]) opts.cfg.position = argv[++i];
+    else if (a === '--title' && argv[i + 1]) opts.cfg.title = argv[++i];
+    else if (a === '--visible') opts.cfg.visibleByDefault = true;
+    else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
+    else if (a === '--fail-on-open') opts.failOnOpen = true;
+  }
+  return opts;
+}
+
+function printStatus(dataDir, failOnOpen) {
+  const jsonPath = path.join(path.resolve(dataDir), 'review-comments.json');
+  const comments = loadComments(jsonPath);
+  const open = comments.filter((c) => c.status === 'open');
+  const addressed = comments.filter((c) => c.status === 'addressed');
+  const resolved = comments.filter((c) => c.status === 'resolved');
+  console.log(`Open: ${open.length} · Addressed: ${addressed.length} · Resolved: ${resolved.length} · Total: ${comments.length}`);
+  const pending = [...open, ...addressed];
+  for (const c of pending) {
+    const comp = Array.isArray(c.componentChain) && c.componentChain.length ? ` [${c.componentChain.join(' > ')}]` : '';
+    const note = String(c.note || '').replace(/\r?\n/g, ' ').slice(0, 100);
+    console.log(`  [${c.status}] (${c.severity || 'medium'}) ${c.route} ${c.selector}${comp} — ${note}`);
+  }
+  if (failOnOpen && pending.length > 0) process.exitCode = 1;
+}
+
+export function runServerCli(argv = []) {
+  const args = parseCliArgs(argv);
+  if (args.mode === 'help') {
+    process.stdout.write(HELP);
+    return Promise.resolve(null);
+  }
+  if (args.mode === 'status') {
+    printStatus(args.dir, args.failOnOpen);
+    return Promise.resolve(null);
+  }
+  if (args.mode === 'bundle' || args.mode === 'bookmarklet') {
+    const output = args.mode === 'bookmarklet' ? buildBookmarklet(args.cfg) : buildSelfContainedBundle(args.cfg);
+    if (args.out) {
+      fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
+      fs.writeFileSync(args.out, output, 'utf8');
+      console.log(`Wrote ${output.length} bytes to ${args.out}`);
+    } else {
+      process.stdout.write(`${output}\n`);
+    }
+    return Promise.resolve(null);
+  }
+  const server = createReviewCommentsServer({ dataDir: args.dir, corsOrigin: args.corsOrigin });
+  return new Promise((resolve) => {
+    server.listen(args.port, args.host, () => {
+      const base = `http://${args.host}:${args.port}`;
+      console.log(`[universal-website-review] API listening at ${base}/api/review-comments`);
+      console.log(`[universal-website-review] Overlay script: ${base}/api/review-comments/overlay.js`);
+      console.log(`[universal-website-review] Files saved in ${path.resolve(args.dir)}`);
+      resolve(server);
     });
   });
 }
@@ -403,24 +458,6 @@ function isDirectRun() {
   } catch {
     return false;
   }
-}
-
-export function runServerCli(argv = []) {
-  const args = parseCliArgs(argv);
-  const server = createReviewCommentsServer({
-    dataDir: args.dir,
-    serveDemo: args.serveDemo,
-    corsOrigin: args.corsOrigin
-  });
-  return new Promise((resolve) => {
-    server.listen(args.port, args.host, () => {
-      const base = `http://${args.host}:${args.port}`;
-      console.log(`[universal-web-critique] API listening at ${base}/api/review-comments`);
-      console.log(`[universal-web-critique] Files saved in ${path.resolve(args.dir)}`);
-      if (args.serveDemo) console.log(`[universal-web-critique] Demo page: ${base}/`);
-      resolve(server);
-    });
-  });
 }
 
 if (isDirectRun()) {

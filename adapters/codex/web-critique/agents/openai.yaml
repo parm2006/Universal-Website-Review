@@ -1,6 +1,0 @@
-interface:
-  display_name: "Web Critique"
-  short_description: "Pin visual comments on live web apps and run the fix/verify loop"
-  default_prompt: "Use $web-critique to review a live dev URL or fix open pins in review-comments.json."
-policy:
-  allow_implicit_invocation: true
