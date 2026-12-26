@@ -23,6 +23,8 @@ Bundled scripts live right beside this file:
 - **Any other dev server (Python, Rails, Go, static HTML):** run `node scripts/server.mjs --port 4321 --dir <repo>` and load `http://127.0.0.1:4321/api/review-comments/overlay.js` (or inject `buildSelfContainedBundle()` via Playwright).
 - **Quiet by default:** zero DOM chrome and zero API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `window.UniversalWebCritique.activate()`. Add `data-visible-by-default="true"` (or `--visible`) only when you want the dock shown immediately.
 
+- **Compact Pin Drawer (`Comments (N)`):** Opens on the `All` filter by default with live counts (`All / Open / Addressed / Resolved`). Clicking any comment card (or its `Locate` button) smoothly scrolls to and spotlights that exact DOM element with a pulsing `#N` ring (falling back to saved `rect.y` with a toast if removed/moved), and self-guards against host `inert`.
+
 ## 3-State Verification Loop
 
 | Status | Markdown | Set by | Meaning |
