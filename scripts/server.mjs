@@ -273,8 +273,13 @@ export function createReviewCommentsMiddleware(options = {}) {
         }
         if (req.method === 'DELETE') {
           const resolvedOnly = parsedUrl.searchParams.get('resolvedOnly') === '1';
+          const addressedOnly = parsedUrl.searchParams.get('addressedOnly') === '1';
           const comments = loadComments(jsonPath);
-          const nextComments = resolvedOnly ? comments.filter((c) => c.status !== 'resolved') : [];
+          const nextComments = resolvedOnly
+            ? comments.filter((c) => c.status !== 'resolved')
+            : addressedOnly
+              ? comments.filter((c) => c.status !== 'addressed')
+              : [];
           saveComments(jsonPath, mdPath, nextComments, title);
           return sendJson(res, 200, { ok: true, comments: nextComments }, corsOrigin);
         }
