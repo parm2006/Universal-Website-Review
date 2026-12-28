@@ -393,10 +393,12 @@
     const hoverLayer = makeEl('div', { 'data-uwc-ui': 'true' });
     const spotlightLayer = makeEl('div', { 'data-uwc-ui': 'true' });
     const chromeLayer = makeEl('div', { 'data-uwc-ui': 'true' });
+    const toastLayer = makeEl('div', { 'data-uwc-ui': 'true' });
     root.appendChild(pinsLayer);
     root.appendChild(spotlightLayer);
     root.appendChild(hoverLayer);
     root.appendChild(chromeLayer);
+    root.appendChild(toastLayer);
     document.body.appendChild(root);
 
     const inertGuard = typeof MutationObserver !== 'undefined'
@@ -411,6 +413,7 @@
     let spotlightRaf = null;
     let spotlightTimer = null;
     let toastTimer = null;
+    let resetDrawerScroll = false;
     let loadPromise = null;
     const origPushState = window.history.pushState;
     const origReplaceState = window.history.replaceState;
@@ -658,12 +661,11 @@
     }
 
     function showToast(msg) {
-      const old = chromeLayer.querySelector('.uwc-toast');
-      if (old) old.remove();
+      toastLayer.textContent = '';
       const t = makeEl('div', { className: 'uwc-toast', role: 'status', 'data-uwc-ui': 'true', textContent: msg });
-      chromeLayer.appendChild(t);
+      toastLayer.appendChild(t);
       if (toastTimer) window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => t.remove(), 2600);
+      toastTimer = window.setTimeout(() => { toastLayer.textContent = ''; }, 2600);
     }
 
     function showSpotlight(el, indexLabel) {
@@ -1174,7 +1176,7 @@
               className: `uwc-chip${state.filter === f ? ' uwc-selected' : ''}`,
               'aria-pressed': String(state.filter === f),
               textContent: `${f[0].toUpperCase() + f.slice(1)} (${count})`,
-              onClick: () => { state.filter = f; render(); }
+              onClick: () => { state.filter = f; resetDrawerScroll = true; render(); }
             });
           })),
           makeEl('button', {
@@ -1254,10 +1256,15 @@
       if (!state.activated) {
         document.body.classList.remove('uwc-comment-mode');
         pinsLayer.textContent = '';
+        spotlightLayer.textContent = '';
         hoverLayer.textContent = '';
         chromeLayer.textContent = '';
+        toastLayer.textContent = '';
+        resetDrawerScroll = false;
         return;
       }
+      const prevList = chromeLayer.querySelector('.uwc-list');
+      const prevScrollTop = prevList ? prevList.scrollTop : null;
       document.body.classList.toggle('uwc-comment-mode', state.commentMode);
       chromeLayer.textContent = '';
 
@@ -1281,7 +1288,15 @@
       const pop = renderPopover();
       if (pop) chromeLayer.appendChild(pop);
 
-      if (state.drawerOpen) chromeLayer.appendChild(renderDrawer());
+      if (state.drawerOpen) {
+        const drawer = renderDrawer();
+        chromeLayer.appendChild(drawer);
+        if (prevScrollTop !== null && !resetDrawerScroll) {
+          const nextList = drawer.querySelector('.uwc-list');
+          if (nextList) nextList.scrollTop = prevScrollTop;
+        }
+        resetDrawerScroll = false;
+      }
 
       const unresolvedCount = state.comments.filter((c) => c.status !== 'resolved').length;
       const dockButtons = [
