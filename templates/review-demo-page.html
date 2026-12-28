@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Universal Website Review: Interactive Session Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #111c34;
+      --surface-elevated: #172544;
+      --border: #2a3b5c;
+      --ink: #f8fafc;
+      --ink-muted: #cbd5e1;
+      --ink-dim: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-ink: #082f49;
+      --status-open: #60a5fa;
+      --status-addressed: #c4b5fd;
+      --status-resolved: #34d399;
+      --warn: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: min(1040px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 96px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #1d4ed8;
+      background: rgba(29, 78, 216, 0.22);
+      color: #bfdbfe;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 40px 0 28px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      max-width: 68ch;
+      margin: 0 0 24px;
+      color: var(--ink-muted);
+      font-size: 17px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    .section {
+      margin-top: 36px;
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .section-desc {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-open {
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid #3b82f6;
+      color: #bfdbfe;
+    }
+
+    .badge-addressed {
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid #8b5cf6;
+      color: #ddd6fe;
+    }
+
+    .badge-resolved {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+    }
+
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .price {
+      margin: 10px 0 12px;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .form-field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090f1d;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.92em;
+      color: #e0f2fe;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #92400e;
+      background: rgba(180, 83, 9, 0.16);
+      color: #fde68a;
+      font-size: 13px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-dim);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">Universal Website Review</div>
+      <span class="pill">Session Demo: Private to your tab</span>
+    </header>
+
+    <section class="hero">
+      <h1>Visual DOM review right in your browser</h1>
+      <p class="lead">
+        Click any element on this practice page to drop a numbered review pin, jump directly back to it from the drawer,
+        and step through the 3-state verification loop. Everything you add here lives only in
+        <code>sessionStorage</code> for this tab and clears automatically when the tab closes.
+      </p>
+      <div class="actions">
+        <button id="start-comment-btn" class="btn btn-primary" type="button">Start Comment Mode (Alt+C)</button>
+        <button id="open-drawer-btn" class="btn" type="button">Open Comments Drawer</button>
+      </div>
+      <div class="notice">
+        Practice tip: Notice a tiny quirk in the sandbox cards below? Click <strong>Start Comment Mode</strong>,
+        pick the element, write a note, and press <span class="kbd">Enter</span> to save. Hold <span class="kbd">Shift</span>
+        while clicking to interact with buttons or inputs normally.
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-it-works">
+      <h2 id="how-it-works">How it works</h2>
+      <p class="section-desc">Three quick actions turn visual feedback into structured, agent-ready tasks.</p>
+      <div class="grid-3">
+        <article class="card">
+          <div class="step-num">1</div>
+          <h3>Drop a pin on any element</h3>
+          <p>
+            Press <span class="kbd">Alt+C</span> (or click <strong>Comment</strong> in the bottom-right dock).
+            Hover to inspect selectors, dimensions, and auto-detected React or Vue components. Click to pin.
+          </p>
+        </article>
+        <article class="card">
+          <div class="step-num">2</div>
+          <h3>Jump straight back to pins</h3>
+          <p>
+            Open <strong>Comments (N)</strong> to filter by status or click any card (or <strong>Locate</strong>).
+            The page scrolls smoothly to the target element and highlights it with a pulsing ring.
+          </p>
+        </article>
+        <article class="card">
+          <div class="step-num">3</div>
+          <h3>Export or sync to your repo</h3>
+          <p>
+            In session demo mode, use <strong>Copy MD</strong> or <strong>Export JSON</strong> to grab your notes.
+            On localhost, wire <code>scripts/server.mjs</code> to persist pins to <code>review-comments.json</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="loop-heading">
+      <h2 id="loop-heading">The 3-state Reviewer and Builder loop</h2>
+      <p class="section-desc">Separating fixes from verification keeps agents honest across review rounds.</p>
+      <div class="card">
+        <div class="status-row">
+          <span class="badge badge-open">[ ] open: Reviewer logged a real defect</span>
+          <span class="badge badge-addressed">[~] addressed: Builder fixed it with a note</span>
+          <span class="badge badge-resolved">[x] resolved: Reviewer re-checked live</span>
+        </div>
+        <p style="margin-top: 12px; color: var(--ink-muted); font-size: 14px;">
+          Try toggling a pin from <strong>open</strong> to <strong>Mark Addressed</strong> and then
+          <strong>Verify &amp; Resolve</strong> inside the comments drawer to see the grouped sections update live.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sandbox-heading">
+      <h2 id="sandbox-heading">Practice sandbox cards</h2>
+      <p class="section-desc">These sample UI blocks are safe targets for testing pins, categories, severities, and edits.</p>
+      <div class="sandbox-grid">
+        <article class="card" id="sandbox-pricing">
+          <h3>Pro Starter Plan</h3>
+          <div class="price">$19 / month</div>
+          <p>Includes unlimited preview reviews, component chain capture, and instant Markdown export.</p>
+          <p style="margin-top: 10px; color: var(--warn); font-size: 13px;">Sample copy defect: "Bill annually to save 20%" has no toggle.</p>
+          <div class="actions" style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary" data-testid="sandbox-cta">Chose Plan</button>
+          </div>
+        </article>
+
+        <article class="card" id="sandbox-contact">
+          <h3>Quick feedback form</h3>
+          <form id="sandbox-form">
+            <div class="form-field">
+              <label for="sb-email">Work email</label>
+              <input id="sb-email" name="email" type="email" placeholder="you@company.com" />
+            </div>
+            <div class="form-field">
+              <label for="sb-note">Note</label>
+              <textarea id="sb-note" name="note" rows="2" placeholder="Describe what looks off"></textarea>
+            </div>
+            <button type="submit" class="btn">Send message</button>
+            <span id="sb-status" style="margin-left: 10px; font-size: 13px; color: var(--status-resolved);" role="status"></span>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="install-heading">
+      <h2 id="install-heading">Install the skill in your coding agent</h2>
+      <p class="section-desc">Clone once into the skills directory for Antigravity, Claude Code, or Codex.</p>
+      <div class="card">
+        <pre><code># Antigravity
+git clone https://github.com/parm2006/Universal-Website-Review.git ~/.gemini/config/skills/web-critique
+
+# Claude Code
+git clone https://github.com/parm2006/Universal-Website-Review.git ~/.claude/skills/web-critique
+
+# Codex
+git clone https://github.com/parm2006/Universal-Website-Review.git ~/.codex/skills/web-critique</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      Local session demo powered by <code>../scripts/overlay.js</code> with <code>data-storage="session"</code>.
+      No data leaves your browser tab.
+    </footer>
+  </div>
+
+  <script
+    src="../scripts/overlay.js"
+    data-storage="session"
+    data-storage-key="uwc-demo-sandbox-v1"
+    data-title="Universal Website Review (Session Demo)"
+    data-visible-by-default="true"
+    defer
+  ></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const startBtn = document.getElementById('start-comment-btn');
+      const drawerBtn = document.getElementById('open-drawer-btn');
+      const form = document.getElementById('sandbox-form');
+      const status = document.getElementById('sb-status');
+
+      startBtn?.addEventListener('click', () => {
+        window.UniversalWebCritique?.activate({ commentMode: true, drawerOpen: false });
+      });
+
+      drawerBtn?.addEventListener('click', () => {
+        window.UniversalWebCritique?.activate({ commentMode: false, drawerOpen: true });
+      });
+
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (status) status.textContent = 'Demo form only (nothing sent).';
+      });
+    });
+  </script>
+</body>
+</html>

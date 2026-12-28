@@ -8,7 +8,7 @@
   const REACT_INTERNALS = /^(Fragment|Suspense|StrictMode|Provider|Consumer|ContextProvider|ContextConsumer)$/;
   const TRANSIENT_CLASS_RE = /^(active|selected|hover|focus|open|closed|loading|disabled|uwc-.*|is-.*|has-.*)$/i;
   const CURRENT_SCRIPT = document.currentScript;
-  const DEFAULT_CSS = "/* Universal Web Critique — Zero-dependency overlay styles (.uwc-* scoped) */\n\n:root {\n  --uwc-bg: #ffffff;\n  --uwc-bg-soft: #f4f6f9;\n  --uwc-bg-muted: #e9edf3;\n  --uwc-border: #d5dce6;\n  --uwc-border-strong: #9aa7b8;\n  --uwc-ink: #111827;\n  --uwc-ink-soft: #4b5563;\n  --uwc-accent: #1d4ed8;\n  --uwc-accent-hover: #1e40af;\n  --uwc-accent-soft: #eff6ff;\n  --uwc-open: #0284c7;\n  --uwc-active: #ea580c;\n  --uwc-resolved: #059669;\n  --uwc-warn: #b45309;\n  --uwc-danger: #b91c1c;\n  --uwc-danger-soft: #fef2f2;\n  --uwc-font: system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n  --uwc-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n  --uwc-shadow: 0 10px 30px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.08);\n}\n\nbody.uwc-comment-mode,\nbody.uwc-comment-mode *:not([data-uwc-ui=\"true\"]):not([data-uwc-ui=\"true\"] *) {\n  cursor: crosshair !important;\n}\n\n.uwc-ui,\n.uwc-ui *,\n.uwc-ui *::before,\n.uwc-ui *::after {\n  box-sizing: border-box;\n  font-family: var(--uwc-font);\n  letter-spacing: normal;\n  text-transform: none;\n}\n\n.uwc-ui :focus-visible {\n  outline: 2px solid var(--uwc-accent);\n  outline-offset: 2px;\n}\n\n.uwc-sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n/* Mode banner */\n.uwc-banner {\n  position: fixed;\n  top: 12px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 2147483600;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  max-width: calc(100vw - 24px);\n  padding: 7px 12px;\n  border-radius: 999px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.3;\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-banner.uwc-shift-left {\n  left: calc(50% - 196px);\n}\n\n.uwc-banner-btn {\n  border: 0;\n  border-radius: 999px;\n  padding: 4px 10px;\n  background: var(--uwc-accent);\n  color: #ffffff;\n  font-size: 11.5px;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n.uwc-banner-btn:hover {\n  background: var(--uwc-accent-hover);\n}\n\n/* Hover highlight */\n.uwc-hover-box {\n  position: fixed;\n  z-index: 2147483588;\n  pointer-events: none;\n  border: 2px solid var(--uwc-open);\n  background: rgba(2, 132, 199, 0.12);\n  border-radius: 4px;\n}\n\n.uwc-hover-label {\n  position: absolute;\n  left: -2px;\n  bottom: calc(100% + 4px);\n  max-width: min(360px, 90vw);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 4px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n}\n\n.uwc-hover-label.uwc-label-inside {\n  bottom: auto;\n  top: 4px;\n  left: 4px;\n}\n\n/* Floating dock */\n.uwc-dock {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 2147483595;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.96);\n  border: 1px solid var(--uwc-border-strong);\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-dock.uwc-pos-left {\n  right: auto;\n  left: 16px;\n}\n\n/* Buttons & inputs */\n.uwc-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-height: 32px;\n  padding: 5px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.2;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.uwc-btn:hover:not(:disabled) {\n  background: var(--uwc-bg-soft);\n}\n\n.uwc-btn:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.uwc-btn-primary {\n  background: var(--uwc-accent);\n  border-color: var(--uwc-accent);\n  color: #ffffff;\n}\n\n.uwc-btn-primary:hover:not(:disabled) {\n  background: var(--uwc-accent-hover);\n  border-color: var(--uwc-accent-hover);\n}\n\n.uwc-btn-sm {\n  min-height: 27px;\n  padding: 4px 8px;\n  font-size: 11.5px;\n  border-radius: 6px;\n}\n\n.uwc-btn-danger:hover:not(:disabled) {\n  border-color: var(--uwc-danger);\n  background: var(--uwc-danger-soft);\n  color: var(--uwc-danger);\n}\n\n.uwc-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border-radius: 6px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink);\n  font-size: 15px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.uwc-icon-btn:hover {\n  background: var(--uwc-bg-muted);\n}\n\n.uwc-textarea,\n.uwc-select,\n.uwc-input {\n  width: 100%;\n  margin: 0;\n  padding: 7px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.uwc-textarea {\n  resize: vertical;\n  min-height: 70px;\n}\n\n.uwc-select {\n  width: auto;\n  padding: 3px 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n/* Pins */\n.uwc-pin {\n  position: fixed;\n  z-index: 2147483585;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border-radius: 999px;\n  border: 2px solid #ffffff;\n  background: var(--uwc-open);\n  color: #ffffff;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.32);\n  cursor: pointer;\n}\n\n.uwc-pin.uwc-sev-high {\n  background: var(--uwc-warn);\n}\n\n.uwc-pin.uwc-sev-critical {\n  background: var(--uwc-danger);\n}\n\n.uwc-pin.uwc-addressed {\n  background: #7c3aed;\n}\n\n.uwc-pin.uwc-resolved {\n  background: var(--uwc-resolved);\n  opacity: 0.78;\n}\n\n.uwc-pin.uwc-active {\n  background: var(--uwc-active);\n  transform: scale(1.16);\n}\n\n/* Pin creation popover */\n.uwc-popover {\n  position: fixed;\n  z-index: 2147483610;\n  display: grid;\n  gap: 8px;\n  padding: 12px;\n  border-radius: 12px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.uwc-row-wrap {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.uwc-target-chip {\n  max-width: 268px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 5px;\n  border: 1px solid #bfdbfe;\n  background: var(--uwc-accent-soft);\n  color: var(--uwc-accent-hover);\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.uwc-meta-line {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--uwc-ink-soft);\n  font-size: 11px;\n  line-height: 1.3;\n}\n\n.uwc-meta-mono {\n  font-family: var(--uwc-mono);\n  font-size: 10.5px;\n}\n\n.uwc-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 3px 9px;\n  border-radius: 999px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink-soft);\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1.25;\n  cursor: pointer;\n}\n\n.uwc-chip:hover {\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink);\n}\n\n.uwc-chip.uwc-selected {\n  background: var(--uwc-accent);\n  border-color: var(--uwc-accent);\n  color: #ffffff;\n}\n\n.uwc-error {\n  padding: 5px 8px;\n  border-radius: 6px;\n  background: var(--uwc-danger-soft);\n  color: var(--uwc-danger);\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n/* Review drawer */\n.uwc-drawer {\n  position: fixed;\n  top: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 2147483590;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  width: min(392px, 100vw);\n  padding: 14px 14px 72px;\n  border-left: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  box-shadow: -8px 0 28px rgba(17, 24, 39, 0.16);\n}\n\n.uwc-drawer-kicker {\n  color: var(--uwc-accent);\n  font-size: 10.5px;\n  font-weight: 800;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n}\n\n.uwc-drawer-title {\n  margin: 2px 0 0;\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.25;\n  color: var(--uwc-ink);\n}\n\n.uwc-status-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink-soft);\n  font-size: 10.5px;\n  font-weight: 700;\n}\n\n.uwc-status-pill.uwc-synced {\n  background: #ecfdf5;\n  border-color: #a7f3d0;\n  color: #065f46;\n}\n\n.uwc-status-pill.uwc-fallback {\n  background: #fffbeb;\n  border-color: #fde68a;\n  color: #92400e;\n}\n\n.uwc-list {\n  flex: 1;\n  overflow-y: auto;\n  display: grid;\n  align-content: start;\n  gap: 8px;\n  padding-right: 2px;\n}\n\n.uwc-empty {\n  padding: 24px 10px;\n  text-align: center;\n  color: var(--uwc-ink-soft);\n  font-size: 12.5px;\n  line-height: 1.45;\n}\n\n.uwc-item {\n  display: grid;\n  gap: 6px;\n  padding: 10px;\n  border-radius: 10px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg);\n}\n\n.uwc-item.uwc-active {\n  border-color: var(--uwc-open);\n  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);\n}\n\n.uwc-item.uwc-addressed {\n  border-color: #c4b5fd;\n  background: #faf5ff;\n}\n\n.uwc-item.uwc-resolved {\n  background: var(--uwc-bg-soft);\n  opacity: 0.78;\n}\n\n.uwc-num {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  border-radius: 999px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 10.5px;\n  font-weight: 800;\n}\n\n.uwc-badge {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: var(--uwc-bg-muted);\n  color: var(--uwc-ink);\n  font-size: 10px;\n  font-weight: 700;\n}\n\n.uwc-badge-addressed {\n  background: #ede9fe;\n  color: #5b21b6;\n}\n\n.uwc-badge-high {\n  background: #fef3c7;\n  color: #92400e;\n}\n\n.uwc-badge-critical {\n  background: #fee2e2;\n  color: #991b1b;\n}\n\n.uwc-note {\n  margin: 0;\n  color: var(--uwc-ink);\n  font-size: 13px;\n  line-height: 1.42;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n.uwc-res-note {\n  padding: 5px 8px;\n  border-radius: 6px;\n  border-left: 3px solid var(--uwc-resolved);\n  background: #ecfdf5;\n  color: #065f46;\n  font-size: 11.5px;\n  line-height: 1.35;\n}\n\n@keyframes uwcFlash {\n  0%, 100% {\n    outline: 3px solid transparent;\n  }\n  25%, 75% {\n    outline: 4px solid var(--uwc-active);\n    outline-offset: 2px;\n  }\n}\n\n.uwc-flash-target {\n  animation: uwcFlash 1.8s ease;\n}\n\n@media (max-width: 720px) {\n  .uwc-dock {\n    right: 10px;\n    bottom: 10px;\n  }\n  .uwc-dock.uwc-pos-left {\n    left: 10px;\n  }\n  .uwc-banner {\n    top: 8px;\n    left: 10px;\n    right: 10px;\n    max-width: none;\n    transform: none;\n    justify-content: space-between;\n    border-radius: 10px;\n    font-size: 11px;\n    padding: 6px 10px;\n  }\n  .uwc-banner.uwc-shift-left {\n    display: none;\n  }\n}\n\n\n.uwc-item-clickable {\n  cursor: pointer;\n  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;\n}\n.uwc-item-clickable:hover {\n  border-color: var(--uwc-open);\n  background: #f8fbff;\n}\n.uwc-jump-hint {\n  font-size: 10px;\n  font-weight: 700;\n  color: var(--uwc-accent);\n  white-space: nowrap;\n}\n.uwc-spotlight {\n  position: fixed;\n  z-index: 2147483596;\n  pointer-events: none;\n  border: 3px solid var(--uwc-active);\n  border-radius: 6px;\n  background: rgba(234, 88, 12, 0.12);\n  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 24px rgba(234, 88, 12, 0.45);\n  transition: opacity 0.2s ease;\n}\n.uwc-spotlight-tag {\n  position: absolute;\n  top: -24px;\n  left: -2px;\n  padding: 2px 7px;\n  border-radius: 4px;\n  background: var(--uwc-active);\n  color: #ffffff;\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1.3;\n  white-space: nowrap;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);\n}\n.uwc-spotlight-tag.uwc-inside {\n  top: 4px;\n  left: 4px;\n}\n.uwc-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 20px;\n  transform: translateX(-50%);\n  z-index: 2147483620;\n  padding: 8px 14px;\n  border-radius: 8px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  box-shadow: var(--uwc-shadow);\n  pointer-events: none;\n}\n@keyframes uwcPulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.015); }\n}\n.uwc-spotlight.uwc-pulse {\n  animation: uwcPulse 0.75s ease-in-out 3;\n}\n\n.uwc-section-hdr {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px;\n  margin-top: 4px;\n  border-radius: 6px;\n  background: var(--uwc-bg-soft);\n  border: 1px solid var(--uwc-border);\n  font-size: 11px;\n  font-weight: 800;\n  color: var(--uwc-ink);\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n}\n.uwc-section-hdr.is-open {\n  background: #eff6ff;\n  border-color: #bfdbfe;\n  color: #1e40af;\n}\n.uwc-section-hdr.is-addressed {\n  background: #f5f3ff;\n  border-color: #ddd6fe;\n  color: #5b21b6;\n}\n.uwc-section-hdr.is-resolved {\n  background: #ecfdf5;\n  border-color: #a7f3d0;\n  color: #065f46;\n}\n.uwc-section-toggle {\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font-size: 10.5px;\n  font-weight: 700;\n  cursor: pointer;\n  padding: 0 2px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .uwc-flash-target {\n    animation: none;\n    outline: 3px solid var(--uwc-active);\n    outline-offset: 2px;\n  }\n  .uwc-pin.uwc-active {\n    transform: none;\n  }\n}\n";
+  const DEFAULT_CSS = "/* Universal Web Critique — Zero-dependency overlay styles (.uwc-* scoped) */\n\n:root {\n  --uwc-bg: #ffffff;\n  --uwc-bg-soft: #f4f6f9;\n  --uwc-bg-muted: #e9edf3;\n  --uwc-border: #d5dce6;\n  --uwc-border-strong: #9aa7b8;\n  --uwc-ink: #111827;\n  --uwc-ink-soft: #4b5563;\n  --uwc-accent: #1d4ed8;\n  --uwc-accent-hover: #1e40af;\n  --uwc-accent-soft: #eff6ff;\n  --uwc-open: #0284c7;\n  --uwc-active: #ea580c;\n  --uwc-resolved: #059669;\n  --uwc-warn: #b45309;\n  --uwc-danger: #b91c1c;\n  --uwc-danger-soft: #fef2f2;\n  --uwc-font: system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n  --uwc-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n  --uwc-shadow: 0 10px 30px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.08);\n}\n\nbody.uwc-comment-mode,\nbody.uwc-comment-mode *:not([data-uwc-ui=\"true\"]):not([data-uwc-ui=\"true\"] *) {\n  cursor: crosshair !important;\n}\n\n.uwc-ui,\n.uwc-ui *,\n.uwc-ui *::before,\n.uwc-ui *::after {\n  box-sizing: border-box;\n  font-family: var(--uwc-font);\n  letter-spacing: normal;\n  text-transform: none;\n}\n\n.uwc-ui :focus-visible {\n  outline: 2px solid var(--uwc-accent);\n  outline-offset: 2px;\n}\n\n.uwc-sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0 0 0 0);\n  white-space: nowrap;\n}\n\n/* Mode banner */\n.uwc-banner {\n  position: fixed;\n  top: 12px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 2147483600;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  max-width: calc(100vw - 24px);\n  padding: 7px 12px;\n  border-radius: 999px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1.3;\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-banner.uwc-shift-left {\n  left: calc(50% - 196px);\n}\n\n.uwc-banner-btn {\n  border: 0;\n  border-radius: 999px;\n  padding: 4px 10px;\n  background: var(--uwc-accent);\n  color: #ffffff;\n  font-size: 11.5px;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n.uwc-banner-btn:hover {\n  background: var(--uwc-accent-hover);\n}\n\n/* Hover highlight */\n.uwc-hover-box {\n  position: fixed;\n  z-index: 2147483588;\n  pointer-events: none;\n  border: 2px solid var(--uwc-open);\n  background: rgba(2, 132, 199, 0.12);\n  border-radius: 4px;\n}\n\n.uwc-hover-label {\n  position: absolute;\n  left: -2px;\n  bottom: calc(100% + 4px);\n  max-width: min(360px, 90vw);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 4px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 600;\n  line-height: 1.4;\n}\n\n.uwc-hover-label.uwc-label-inside {\n  bottom: auto;\n  top: 4px;\n  left: 4px;\n}\n\n/* Floating dock */\n.uwc-dock {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n  z-index: 2147483595;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.96);\n  border: 1px solid var(--uwc-border-strong);\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-dock.uwc-pos-left {\n  right: auto;\n  left: 16px;\n}\n\n/* Buttons & inputs */\n.uwc-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  min-height: 32px;\n  padding: 5px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.2;\n  white-space: nowrap;\n  cursor: pointer;\n}\n\n.uwc-btn:hover:not(:disabled) {\n  background: var(--uwc-bg-soft);\n}\n\n.uwc-btn:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n.uwc-btn-primary {\n  background: var(--uwc-accent);\n  border-color: var(--uwc-accent);\n  color: #ffffff;\n}\n\n.uwc-btn-primary:hover:not(:disabled) {\n  background: var(--uwc-accent-hover);\n  border-color: var(--uwc-accent-hover);\n}\n\n.uwc-btn-sm {\n  min-height: 27px;\n  padding: 4px 8px;\n  font-size: 11.5px;\n  border-radius: 6px;\n}\n\n.uwc-btn-danger:hover:not(:disabled) {\n  border-color: var(--uwc-danger);\n  background: var(--uwc-danger-soft);\n  color: var(--uwc-danger);\n}\n\n.uwc-icon-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border-radius: 6px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink);\n  font-size: 15px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.uwc-icon-btn:hover {\n  background: var(--uwc-bg-muted);\n}\n\n.uwc-textarea,\n.uwc-select,\n.uwc-input {\n  width: 100%;\n  margin: 0;\n  padding: 7px 9px;\n  border-radius: 7px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  font-size: 13px;\n  line-height: 1.4;\n}\n\n.uwc-textarea {\n  resize: vertical;\n  min-height: 70px;\n}\n\n.uwc-select {\n  width: auto;\n  padding: 3px 6px;\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n/* Pins */\n.uwc-pin {\n  position: fixed;\n  z-index: 2147483585;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border-radius: 999px;\n  border: 2px solid #ffffff;\n  background: var(--uwc-open);\n  color: #ffffff;\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1;\n  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.32);\n  cursor: pointer;\n}\n\n.uwc-pin.uwc-sev-high {\n  background: var(--uwc-warn);\n}\n\n.uwc-pin.uwc-sev-critical {\n  background: var(--uwc-danger);\n}\n\n.uwc-pin.uwc-addressed {\n  background: #7c3aed;\n}\n\n.uwc-pin.uwc-resolved {\n  background: var(--uwc-resolved);\n  opacity: 0.78;\n}\n\n.uwc-pin.uwc-active {\n  background: var(--uwc-active);\n  transform: scale(1.16);\n}\n\n/* Pin creation popover */\n.uwc-popover {\n  position: fixed;\n  z-index: 2147483610;\n  display: grid;\n  gap: 8px;\n  padding: 12px;\n  border-radius: 12px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  box-shadow: var(--uwc-shadow);\n}\n\n.uwc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.uwc-row-wrap {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n\n.uwc-target-chip {\n  max-width: 268px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  padding: 2px 7px;\n  border-radius: 5px;\n  border: 1px solid #bfdbfe;\n  background: var(--uwc-accent-soft);\n  color: var(--uwc-accent-hover);\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.uwc-meta-line {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--uwc-ink-soft);\n  font-size: 11px;\n  line-height: 1.3;\n}\n\n.uwc-meta-mono {\n  font-family: var(--uwc-mono);\n  font-size: 10.5px;\n}\n\n.uwc-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 3px 9px;\n  border-radius: 999px;\n  border: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink-soft);\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 1.25;\n  cursor: pointer;\n}\n\n.uwc-chip:hover {\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink);\n}\n\n.uwc-chip.uwc-selected {\n  background: var(--uwc-accent);\n  border-color: var(--uwc-accent);\n  color: #ffffff;\n}\n\n.uwc-error {\n  padding: 5px 8px;\n  border-radius: 6px;\n  background: var(--uwc-danger-soft);\n  color: var(--uwc-danger);\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n/* Review drawer */\n.uwc-drawer {\n  position: fixed;\n  top: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 2147483590;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  width: min(392px, 100vw);\n  padding: 14px 14px 72px;\n  border-left: 1px solid var(--uwc-border-strong);\n  background: var(--uwc-bg);\n  color: var(--uwc-ink);\n  box-shadow: -8px 0 28px rgba(17, 24, 39, 0.16);\n}\n\n.uwc-drawer-kicker {\n  color: var(--uwc-accent);\n  font-size: 10.5px;\n  font-weight: 800;\n  letter-spacing: 0.05em;\n  text-transform: uppercase;\n}\n\n.uwc-drawer-title {\n  margin: 2px 0 0;\n  font-size: 16px;\n  font-weight: 700;\n  line-height: 1.25;\n  color: var(--uwc-ink);\n}\n\n.uwc-status-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 7px;\n  border-radius: 999px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg-soft);\n  color: var(--uwc-ink-soft);\n  font-size: 10.5px;\n  font-weight: 700;\n}\n\n.uwc-status-pill.uwc-synced {\n  background: #ecfdf5;\n  border-color: #a7f3d0;\n  color: #065f46;\n}\n\n.uwc-status-pill.uwc-fallback {\n  background: #fffbeb;\n  border-color: #fde68a;\n  color: #92400e;\n}\n\n.uwc-status-pill.uwc-session {\n  background: #eff6ff;\n  border-color: #bfdbfe;\n  color: #1e40af;\n}\n\n.uwc-list {\n  flex: 1;\n  overflow-y: auto;\n  display: grid;\n  align-content: start;\n  gap: 8px;\n  padding-right: 2px;\n}\n\n.uwc-empty {\n  padding: 24px 10px;\n  text-align: center;\n  color: var(--uwc-ink-soft);\n  font-size: 12.5px;\n  line-height: 1.45;\n}\n\n.uwc-item {\n  display: grid;\n  gap: 6px;\n  padding: 10px;\n  border-radius: 10px;\n  border: 1px solid var(--uwc-border);\n  background: var(--uwc-bg);\n}\n\n.uwc-item.uwc-active {\n  border-color: var(--uwc-open);\n  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);\n}\n\n.uwc-item.uwc-addressed {\n  border-color: #c4b5fd;\n  background: #faf5ff;\n}\n\n.uwc-item.uwc-resolved {\n  background: var(--uwc-bg-soft);\n  opacity: 0.78;\n}\n\n.uwc-num {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  border-radius: 999px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 10.5px;\n  font-weight: 800;\n}\n\n.uwc-badge {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 6px;\n  border-radius: 5px;\n  background: var(--uwc-bg-muted);\n  color: var(--uwc-ink);\n  font-size: 10px;\n  font-weight: 700;\n}\n\n.uwc-badge-addressed {\n  background: #ede9fe;\n  color: #5b21b6;\n}\n\n.uwc-badge-high {\n  background: #fef3c7;\n  color: #92400e;\n}\n\n.uwc-badge-critical {\n  background: #fee2e2;\n  color: #991b1b;\n}\n\n.uwc-note {\n  margin: 0;\n  color: var(--uwc-ink);\n  font-size: 13px;\n  line-height: 1.42;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n\n.uwc-res-note {\n  padding: 5px 8px;\n  border-radius: 6px;\n  border-left: 3px solid var(--uwc-resolved);\n  background: #ecfdf5;\n  color: #065f46;\n  font-size: 11.5px;\n  line-height: 1.35;\n}\n\n@keyframes uwcFlash {\n  0%, 100% {\n    outline: 3px solid transparent;\n  }\n  25%, 75% {\n    outline: 4px solid var(--uwc-active);\n    outline-offset: 2px;\n  }\n}\n\n.uwc-flash-target {\n  animation: uwcFlash 1.8s ease;\n}\n\n@media (max-width: 720px) {\n  .uwc-dock {\n    right: 10px;\n    bottom: 10px;\n  }\n  .uwc-dock.uwc-pos-left {\n    left: 10px;\n  }\n  .uwc-banner {\n    top: 8px;\n    left: 10px;\n    right: 10px;\n    max-width: none;\n    transform: none;\n    justify-content: space-between;\n    border-radius: 10px;\n    font-size: 11px;\n    padding: 6px 10px;\n  }\n  .uwc-banner.uwc-shift-left {\n    display: none;\n  }\n}\n\n\n.uwc-item-clickable {\n  cursor: pointer;\n  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;\n}\n.uwc-item-clickable:hover {\n  border-color: var(--uwc-open);\n  background: #f8fbff;\n}\n.uwc-jump-hint {\n  font-size: 10px;\n  font-weight: 700;\n  color: var(--uwc-accent);\n  white-space: nowrap;\n}\n.uwc-spotlight {\n  position: fixed;\n  z-index: 2147483596;\n  pointer-events: none;\n  border: 3px solid var(--uwc-active);\n  border-radius: 6px;\n  background: rgba(234, 88, 12, 0.12);\n  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 24px rgba(234, 88, 12, 0.45);\n  transition: opacity 0.2s ease;\n}\n.uwc-spotlight-tag {\n  position: absolute;\n  top: -24px;\n  left: -2px;\n  padding: 2px 7px;\n  border-radius: 4px;\n  background: var(--uwc-active);\n  color: #ffffff;\n  font-family: var(--uwc-mono);\n  font-size: 11px;\n  font-weight: 800;\n  line-height: 1.3;\n  white-space: nowrap;\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);\n}\n.uwc-spotlight-tag.uwc-inside {\n  top: 4px;\n  left: 4px;\n}\n.uwc-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 20px;\n  transform: translateX(-50%);\n  z-index: 2147483620;\n  padding: 8px 14px;\n  border-radius: 8px;\n  background: var(--uwc-ink);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  box-shadow: var(--uwc-shadow);\n  pointer-events: none;\n}\n@keyframes uwcPulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.015); }\n}\n.uwc-spotlight.uwc-pulse {\n  animation: uwcPulse 0.75s ease-in-out 3;\n}\n\n.uwc-section-hdr {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 5px 8px;\n  margin-top: 4px;\n  border-radius: 6px;\n  background: var(--uwc-bg-soft);\n  border: 1px solid var(--uwc-border);\n  font-size: 11px;\n  font-weight: 800;\n  color: var(--uwc-ink);\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n}\n.uwc-section-hdr.is-open {\n  background: #eff6ff;\n  border-color: #bfdbfe;\n  color: #1e40af;\n}\n.uwc-section-hdr.is-addressed {\n  background: #f5f3ff;\n  border-color: #ddd6fe;\n  color: #5b21b6;\n}\n.uwc-section-hdr.is-resolved {\n  background: #ecfdf5;\n  border-color: #a7f3d0;\n  color: #065f46;\n}\n.uwc-section-toggle {\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font-size: 10.5px;\n  font-weight: 700;\n  cursor: pointer;\n  padding: 0 2px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .uwc-flash-target {\n    animation: none;\n    outline: 3px solid var(--uwc-active);\n    outline-offset: 2px;\n  }\n  .uwc-pin.uwc-active {\n    transform: none;\n  }\n}\n";
 
   function safeCssEscape(value) {
     if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
@@ -317,6 +317,10 @@
     const cfg = {};
     if (ds.endpoint) cfg.endpoint = ds.endpoint;
     if (ds.storageKey) cfg.storageKey = ds.storageKey;
+    const storageAttr = scriptEl && typeof scriptEl.getAttribute === 'function'
+      ? scriptEl.getAttribute('data-storage')
+      : ds.storage;
+    if (storageAttr) cfg.storage = storageAttr;
     if (ds.position) cfg.position = ds.position;
     if (ds.author) cfg.author = ds.author;
     if (ds.title) cfg.title = ds.title;
@@ -344,6 +348,7 @@
     const options = Object.assign(
       {
         endpoint: '',
+        storage: 'local',
         storageKey: `uwc-comments:${window.location.origin}`,
         position: 'bottom-right',
         author: 'human',
@@ -354,6 +359,9 @@
       userOptions || {}
     );
     const endpoint = String(options.endpoint || '').replace(/\/+$/, '');
+    const storageKind = options.storage === 'session' ? 'session' : 'local';
+    const webStorage = storageKind === 'session' ? window.sessionStorage : window.localStorage;
+    const storageLabel = storageKind === 'session' ? 'sessionStorage' : 'localStorage';
 
     let hasReviewQueryParam = false;
     try {
@@ -382,7 +390,7 @@
       editNote: '',
       editCategory: CATEGORIES[0],
       editSeverity: 'medium',
-      storageMode: endpoint ? 'api' : 'local',
+      storageMode: endpoint ? 'api' : storageKind,
       copied: false,
       addressedCollapsed: false,
       resolvedCollapsed: false
@@ -420,7 +428,7 @@
 
     function readLocal() {
       try {
-        const raw = window.localStorage.getItem(options.storageKey);
+        const raw = webStorage.getItem(options.storageKey);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch {
@@ -430,9 +438,9 @@
 
     function writeLocal(list) {
       try {
-        window.localStorage.setItem(options.storageKey, JSON.stringify(list));
+        webStorage.setItem(options.storageKey, JSON.stringify(list));
       } catch {
-        state.errorMsg = 'localStorage quota exceeded or blocked.';
+        state.errorMsg = `${storageLabel} quota exceeded or blocked.`;
       }
     }
 
@@ -454,7 +462,7 @@
 
     async function loadComments() {
       if (!endpoint) {
-        state.storageMode = 'local';
+        state.storageMode = storageKind;
         state.comments = readLocal();
         render();
         return state.comments;
@@ -479,9 +487,21 @@
       return loadPromise;
     }
 
-    function activate() {
+    function activate(opts) {
       if (!state.activated) {
         state.activated = true;
+      }
+      if (opts && typeof opts === 'object') {
+        if (typeof opts.commentMode === 'boolean') {
+          state.commentMode = opts.commentMode;
+          if (!state.commentMode) {
+            state.hover = null;
+            state.pending = null;
+          }
+        }
+        if (typeof opts.drawerOpen === 'boolean') {
+          state.drawerOpen = opts.drawerOpen;
+        }
       }
       ensureLoaded();
       render();
@@ -889,7 +909,7 @@
       ]);
 
       window.setTimeout(() => {
-        if (document.body.contains(textarea)) textarea.focus();
+        if (document.body.contains(textarea)) textarea.focus({ preventScroll: true });
       }, 20);
       return pop;
     }
@@ -933,9 +953,11 @@
 
       const modeLabel = state.storageMode === 'api'
         ? { text: 'Repo synced', cls: 'uwc-status-pill uwc-synced' }
-        : state.storageMode === 'fallback'
-          ? { text: 'Local fallback', cls: 'uwc-status-pill uwc-fallback' }
-          : { text: 'LocalStorage', cls: 'uwc-status-pill' };
+        : state.storageMode === 'session'
+          ? { text: 'Session Demo · Private to your tab', cls: 'uwc-status-pill uwc-session' }
+          : state.storageMode === 'fallback'
+            ? { text: 'Local fallback', cls: 'uwc-status-pill uwc-fallback' }
+            : { text: 'LocalStorage', cls: 'uwc-status-pill' };
 
       const listEl = makeEl('div', { className: 'uwc-list' });
       function buildCard({ c, index }) {
@@ -1176,7 +1198,7 @@
               className: `uwc-chip${state.filter === f ? ' uwc-selected' : ''}`,
               'aria-pressed': String(state.filter === f),
               textContent: `${f[0].toUpperCase() + f.slice(1)} (${count})`,
-              onClick: () => { state.filter = f; resetDrawerScroll = true; render(); }
+              onClick: () => { state.filter = f; resetDrawerScroll = true; render({ resetScroll: true }); }
             });
           })),
           makeEl('button', {
@@ -1252,7 +1274,8 @@
       ]));
     }
 
-    function render() {
+    function render(opts) {
+      const resetScroll = Boolean((opts && opts.resetScroll) || resetDrawerScroll);
       if (!state.activated) {
         document.body.classList.remove('uwc-comment-mode');
         pinsLayer.textContent = '';
@@ -1264,7 +1287,7 @@
         return;
       }
       const prevList = chromeLayer.querySelector('.uwc-list');
-      const prevScrollTop = prevList ? prevList.scrollTop : null;
+      const prevScroll = prevList ? prevList.scrollTop : 0;
       document.body.classList.toggle('uwc-comment-mode', state.commentMode);
       chromeLayer.textContent = '';
 
@@ -1289,11 +1312,22 @@
       if (pop) chromeLayer.appendChild(pop);
 
       if (state.drawerOpen) {
-        const drawer = renderDrawer();
-        chromeLayer.appendChild(drawer);
-        if (prevScrollTop !== null && !resetDrawerScroll) {
-          const nextList = drawer.querySelector('.uwc-list');
-          if (nextList) nextList.scrollTop = prevScrollTop;
+        const drawerEl = renderDrawer();
+        chromeLayer.appendChild(drawerEl);
+        const listEl = drawerEl.querySelector('.uwc-list');
+        if (listEl) {
+          const restoreScroll = () => {
+            const nextScroll = resetScroll
+              ? 0
+              : Math.min(prevScroll, Math.max(0, listEl.scrollHeight - listEl.clientHeight));
+            listEl.scrollTop = nextScroll;
+          };
+          restoreScroll();
+          requestAnimationFrame(() => {
+            if (!resetScroll && document.body.contains(listEl)) {
+              listEl.scrollTop = Math.min(prevScroll, Math.max(0, listEl.scrollHeight - listEl.clientHeight));
+            }
+          });
         }
         resetDrawerScroll = false;
       }
@@ -1506,9 +1540,9 @@
   const api = {
     mount,
     unmount: () => activeInstance && activeInstance.unmount(),
-    activate: () => {
+    activate: (opts) => {
       if (!activeInstance) mount(window.UWC_CONFIG || readScriptConfig(CURRENT_SCRIPT));
-      activeInstance.activate();
+      activeInstance.activate(opts);
     },
     deactivate: () => activeInstance && activeInstance.deactivate(),
     getComments: () => (activeInstance ? activeInstance.getComments() : []),

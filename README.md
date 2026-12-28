@@ -1,6 +1,6 @@
 # Universal Website Review
 
-A self-contained, 6-file visual commenting overlay and AI review skill for **localhost, non-public web apps**. Works identically across **Antigravity, Claude Code, and Codex** — zero dependencies, zero build step, CSS baked straight into `scripts/overlay.js`.
+A self-contained visual commenting overlay and AI review skill for **localhost, non-public web apps** (plus a tab-scoped session demo mode for interactive showcases). Works identically across **Antigravity, Claude Code, and Codex** — zero dependencies, zero build step, CSS baked straight into `scripts/overlay.js`.
 
 ```text
 Universal-Website-Review/
@@ -8,9 +8,13 @@ Universal-Website-Review/
 ├── README.md              # Quickstart & install
 ├── LICENSE                # MIT
 ├── .gitignore
-└── scripts/
-    ├── overlay.js         # Single drop-in browser file (JS + CSS inlined, quiet by default)
-    └── server.mjs         # Localhost middleware + standalone server + bundle/bookmarklet/status helpers
+├── scripts/
+│   ├── overlay.js         # Single drop-in browser file (JS + CSS inlined, quiet by default, session demo mode)
+│   └── server.mjs         # Localhost middleware + standalone server + bundle/bookmarklet/status helpers
+└── templates/
+    ├── try-it-now.js          # Zero-dep ES module to launch session-only demo mode from any button
+    ├── review-demo-page.html  # Self-contained interactive practice sandbox & walkthrough page
+    └── vite-dev-plugin.js     # Ready-to-copy Vite dev middleware + quiet overlay tag plugin
 ```
 
 > **All commenting happens visually in the browser** (`?review=1` or `Alt+C`). Just like a dev server saving an API key to `.env`, localhost middleware catches each browser pin and saves it atomically to `review-comments.json` and `review-comments.md` in your repo.
@@ -73,6 +77,16 @@ node scripts/server.mjs --port 4321 --dir /path/to/your-repo
 
 Then include `<script src="http://127.0.0.1:4321/api/review-comments/overlay.js" data-endpoint="http://127.0.0.1:4321/api/review-comments" defer></script>` (or copy `scripts/overlay.js` directly for `localStorage`-only fallback with Copy/Export Markdown & JSON).
 
+### Ready-to-Copy Templates (`templates/`)
+
+- **`templates/try-it-now.js`:** ES module exporting `launchReviewDemo()` and `bindTryItNowButtons()` to start a private `sessionStorage` demo from any button without double-loading an existing overlay or losing scroll position.
+- **`templates/review-demo-page.html`:** Standalone dark-theme sandbox page teaching pin creation, card jump/locate, the 3-state loop, and skill installation (`data-storage="session"`).
+- **`templates/vite-dev-plugin.js`:** Copy into a Vite project to mount `createReviewCommentsMiddleware` at `/api/review-comments` and inject the quiet dev overlay tag automatically.
+
+### Session-Only Demo Mode (`storage: "session"`)
+
+Use `data-storage="session"` on the `<script>` tag (or `storage: "session"` with `endpoint: ""` in `window.UWC_CONFIG`) to run the full overlay with zero server writes. Pins stay private to the current browser tab in `sessionStorage`, clear when the tab closes, and the drawer shows a **Session Demo · Private to your tab** status pill.
+
 ### Helpers Built Into `scripts/server.mjs`
 
 ```bash
@@ -97,7 +111,8 @@ await injectIntoPlaywrightPage(page, {
 
 ## Features
 
-- **Quiet by default:** 0 DOM chrome and 0 API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `UniversalWebCritique.activate()`.
+- **Quiet by default:** 0 DOM chrome and 0 API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `UniversalWebCritique.activate({ commentMode, drawerOpen })`.
+- **Session-only demo mode:** `storage: "session"` / `data-storage="session"` keeps pins in `sessionStorage` (private to the tab, cleared on close) with zero server calls.
 - **Auto component detection:** reads React dev fibers (`__reactFiber$` / `_debugSource`) and Vue 2/3 component chains (`componentChain`, `source`) automatically — no manual hidden IDs.
 - **3-state Reviewer ↔ Builder loop:** `open` (`[ ]`) → `addressed` (`[~]`) → `resolved` (`[x]`), with `Open | Addressed | Resolved | All` filters, cross-route `Locate`, `Edit`, `Delete`, `Copy MD`, `Export MD/JSON`.
 - **Shortcuts:** `Alt+C` toggles Comment Mode, `Shift+Click` interacts normally while commenting, `Enter` saves, `Shift+Enter` inserts newline, `Esc` cancels/exits.

@@ -13,15 +13,19 @@ description: >
 
 A single, self-contained **localhost** review skill for non-public web apps. Humans and reviewing agents click directly on DOM elements in the browser (`?review=1` or `Alt+C`); pins persist atomically inside the target repo (`review-comments.json` + `review-comments.md`) so feedback survives server restarts, crashes, or closed tabs.
 
-Bundled scripts live right beside this file:
-- `scripts/overlay.js` — single self-contained browser file (CSS baked in, quiet by default, auto React/Vue component detection, 3-state UI, `localStorage` fallback).
+Bundled scripts and runnable templates live right beside this file:
+- `scripts/overlay.js` — single self-contained browser file (CSS baked in, quiet by default, auto React/Vue component detection, 3-state UI, `localStorage` and tab-scoped `sessionStorage` demo modes).
 - `scripts/server.mjs` — zero-dep localhost middleware (Vite/Express) + standalone server (`node scripts/server.mjs --dir .`) + `--bundle`, `--bookmarklet`, `--status` helpers.
+- `templates/try-it-now.js` — zero-dependency ES module (`launchReviewDemo`, `bindTryItNowButtons`) for launching a session-only demo overlay without overwriting an already-mounted instance.
+- `templates/review-demo-page.html` — self-contained dark-theme interactive practice sandbox & guide page wired to `../scripts/overlay.js` with `data-storage="session"`.
+- `templates/vite-dev-plugin.js` — ready-to-copy Vite dev middleware config mounting `/api/review-comments` and injecting the quiet overlay tag.
 
 ## Wire It Into a Localhost App
 
 - **Vite / Express (zero separate process):** mount `createReviewCommentsMiddleware({ dataDir: process.cwd() })` from `scripts/server.mjs` in dev config, then add `<script src="/api/review-comments/overlay.js" data-endpoint="/api/review-comments" defer></script>` to dev HTML.
 - **Any other dev server (Python, Rails, Go, static HTML):** run `node scripts/server.mjs --port 4321 --dir <repo>` and load `http://127.0.0.1:4321/api/review-comments/overlay.js` (or inject `buildSelfContainedBundle()` via Playwright).
-- **Quiet by default:** zero DOM chrome and zero API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `window.UniversalWebCritique.activate()`. Add `data-visible-by-default="true"` (or `--visible`) only when you want the dock shown immediately.
+- **Session-only demo mode (public showcases / interactive sandboxes):** omit `data-endpoint` (or set `endpoint: ""`) and pass `data-storage="session"` (or `storage: "session"` in `window.UWC_CONFIG`). Zero `fetch()` calls, zero server writes, private to the current browser tab via `sessionStorage`, cleared automatically when the tab closes, and displays a `"Session Demo · Private to your tab"` pill in the drawer. Pair with `templates/try-it-now.js` to wire "Try it now" buttons safely (preserving scroll position and calling `window.UniversalWebCritique.activate({ commentMode, drawerOpen })`).
+- **Quiet by default:** zero DOM chrome and zero API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `window.UniversalWebCritique.activate({ commentMode, drawerOpen })`. Add `data-visible-by-default="true"` (or `--visible`) only when you want the dock shown immediately.
 
 - **Compact Pin Drawer (`Comments (N)`):** Opens on the `All` filter by default with live counts (`All / Open / Addressed / Resolved`) and separates cards into **New / Open**, **Addressed**, and **Resolved** sections (collapsible) with a **Clear Addressed** action (`DELETE /api/review-comments?addressedOnly=1`). Clicking any comment card (or its `Locate` button) smoothly scrolls to and spotlights that exact DOM element with a pulsing `#N` ring (falling back to saved `rect.y` with a toast if removed/moved), and self-guards against host `inert`.
 
