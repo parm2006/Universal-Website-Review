@@ -28,6 +28,7 @@ Bundled scripts and runnable templates live right beside this file:
 - **Quiet by default:** zero DOM chrome and zero API calls until `?review=1` (`?uwc=1`), `Alt+C`, or `window.UniversalWebCritique.activate({ commentMode, drawerOpen })`. Add `data-visible-by-default="true"` (or `--visible`) only when you want the dock shown immediately.
 
 - **Compact Pin Drawer (`Comments (N)`):** Opens on the `All` filter by default with live counts (`All / Open / Addressed / Resolved`) and separates cards into **New / Open**, **Addressed**, and **Resolved** sections (collapsible) with a **Clear Addressed** action (`DELETE /api/review-comments?addressedOnly=1`). Clicking any comment card (or its `Locate` button) smoothly scrolls to and spotlights that exact DOM element with a pulsing `#N` ring (falling back to saved `rect.y` with a toast if removed/moved), and self-guards against host `inert`.
+- **Self-contained user commands:** Whenever giving the user a command to run, prefix it with a `cd` / `Set-Location` to the exact working directory so it can be pasted and run from anywhere.
 
 ## 3-State Verification Loop
 
